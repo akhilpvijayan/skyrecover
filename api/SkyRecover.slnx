@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SkyRecover.Api/SkyRecover.Api.csproj" />
+  <Project Path="SkyRecover.Core/SkyRecover.Core.csproj" />
+  <Project Path="SkyRecover.Infrastructure/SkyRecover.Infrastructure.csproj" />
+  <Project Path="SkyRecover.Tests/SkyRecover.Tests.csproj" />
+</Solution>

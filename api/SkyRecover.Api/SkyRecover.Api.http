@@ -1,0 +1,6 @@
+@SkyRecover.Api_HostAddress = http://localhost:5057
+
+GET {{SkyRecover.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
