@@ -18,9 +18,11 @@ public class TemplateProposalExplainer : IProposalExplainer
         var language = passenger?.Language?.ToLowerInvariant() ?? "en";
         var bookingRef = proposal.Booking?.BookingReference ?? $"#{proposal.BookingId}";
 
-        var clauseCodes = matchingClauses.Count > 0
-            ? string.Join(", ", matchingClauses.Select(c => c.Code).Distinct())
-            : "None";
+        var clauseCodes = matchingClauses
+            .Select(c => c.Code)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var clauseCodeList = clauseCodes.Count > 0 ? string.Join(", ", clauseCodes) : "None";
 
         string explanation;
         string message;
@@ -29,7 +31,7 @@ public class TemplateProposalExplainer : IProposalExplainer
         {
             explanation =
                 $"Manual handling required for {passengerName} ({bookingRef}), priority {proposal.PriorityScore} ({proposal.PriorityLabel}). " +
-                $"{string.Join(" ", proposal.Reasons)} Applicable clauses: {clauseCodes}.";
+                $"{string.Join(" ", proposal.Reasons)} Applicable clauses: {clauseCodeList}.";
 
             message =
                 $"{Greeting(language, passengerName)} Your flight has been disrupted and no automated seat is currently available for booking {bookingRef}. " +
@@ -49,14 +51,14 @@ public class TemplateProposalExplainer : IProposalExplainer
             explanation =
                 $"Proposed {newFlight.FlightNumber} ({newFlight.Origin}->{newFlight.Destination}, dep {newFlight.ScheduledDeparture:HH:mm} UTC) " +
                 $"for {passengerName} ({bookingRef}), priority {proposal.PriorityScore} ({proposal.PriorityLabel}). " +
-                $"{string.Join(" ", proposal.Reasons)} Applicable clauses: {clauseCodes}.";
+                $"{string.Join(" ", proposal.Reasons)} Applicable clauses: {clauseCodeList}.";
 
             message =
                 $"{Greeting(language, passengerName)} For booking {bookingRef}, you have been rebooked onto flight {newFlight.FlightNumber} " +
                 $"({newFlight.Origin} to {newFlight.Destination}) departing at {newFlight.ScheduledDeparture:dd MMM HH:mm zzz}.{careText}";
         }
 
-        return Task.FromResult(new ProposalExplanationResult(explanation, message));
+        return Task.FromResult(new ProposalExplanationResult(explanation, message, clauseCodes));
     }
 
     private static string Greeting(string language, string name) => language switch

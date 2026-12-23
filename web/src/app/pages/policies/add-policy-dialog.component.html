@@ -1,0 +1,71 @@
+<h2 mat-dialog-title class="dialog-title">
+  <span class="title-icon"><mat-icon>post_add</mat-icon></span>
+  <span class="title-copy">
+    <span class="title-kicker">Regulatory archive · new filing</span>
+    <span class="title-main">Add policy document</span>
+  </span>
+</h2>
+
+<mat-dialog-content class="form-grid">
+  <div class="row">
+    <mat-form-field appearance="outline">
+      <mat-label>Code</mat-label>
+      <input matInput [(ngModel)]="code" placeholder="POL-LOUNGE" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Version</mat-label>
+      <input matInput [(ngModel)]="version" placeholder="1.0" required />
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Title</mat-label>
+    <input matInput [(ngModel)]="title" placeholder="Lounge Access Policy" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Effective date</mat-label>
+    <input matInput type="date" [(ngModel)]="effectiveDate" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Summary text</mat-label>
+    <textarea matInput rows="2" [(ngModel)]="text" required></textarea>
+  </mat-form-field>
+
+  <mat-checkbox [(ngModel)]="isCurrent">Mark as current version</mat-checkbox>
+
+  <section class="clause-box">
+    <header class="clause-head">
+      <mat-icon>rule</mat-icon>
+      <span>Initial clause</span>
+    </header>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Clause code</mat-label>
+        <input matInput [(ngModel)]="clauseCode" placeholder="LNG-01" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Clause title</mat-label>
+        <input matInput [(ngModel)]="clauseTitle" placeholder="Eligibility" required />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Clause text</mat-label>
+      <textarea matInput rows="2" [(ngModel)]="clauseText" required></textarea>
+    </mat-form-field>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions" align="end">
+  <button class="btn btn-outline" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+    Cancel
+  </button>
+  <button class="btn btn-accent" [disabled]="!isValid()" (click)="submit()">
+    <mat-icon>save</mat-icon>
+    Save policy
+  </button>
+</mat-dialog-actions>

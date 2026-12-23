@@ -9,6 +9,7 @@ import {
   PassengerBookingDto,
   PolicyClauseDto,
   PolicyDocumentDetailDto,
+  ExplainProposalResponse,
   PolicyDocumentSummaryDto,
   ProposalStatus,
   RecoveryProposalDto,
@@ -73,5 +74,12 @@ export class SkyRecoverApiService {
 
   resetDemoData(): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.baseUrl}/demo/reset`, {});
+  }
+
+  explain(id: number): Observable<ExplainProposalResponse> {
+    return this.http.post<ExplainProposalResponse>(
+      `${this.baseUrl}/proposals/${id}/explain`,
+      {}
+    );
   }
 }

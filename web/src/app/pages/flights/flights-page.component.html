@@ -1,0 +1,395 @@
+<div class="page-container flights-page">
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><mat-icon>flight_takeoff</mat-icon> Dubai International · DXB · Departures</span>
+      <h1>Departure Board</h1>
+      <p class="subtitle">
+        Pick a flight, step inside a live 3D cabin, or ground the aircraft and hand it to the
+        recovery desk.
+      </p>
+    </div>
+
+    <div class="board-stats">
+      <div class="stat">
+        <span class="stat-num">{{ flights().length }}</span>
+        <span class="stat-label">Flights</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{{ totalPassengers() }}</span>
+        <span class="stat-label">Passengers</span>
+      </div>
+      <div class="stat alert">
+        <span class="stat-num">{{ cancelledCount() }}</span>
+        <span class="stat-label">Cancelled</span>
+      </div>
+      <button class="btn btn-outline" (click)="loadFlights()" [disabled]="loading()">
+        <mat-icon [class.spin]="loading()">refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  @if (loading() && flights().length === 0) {
+    <div class="state-box">
+      <mat-spinner diameter="38" />
+      <span>Loading flights from DXB…</span>
+    </div>
+  } @else if (error()) {
+    <div class="state-box error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button class="btn btn-outline" (click)="loadFlights()">Retry</button>
+    </div>
+  } @else if (flights().length === 0) {
+    <div class="state-box">
+      <mat-icon>flight_land</mat-icon>
+      <span>No flights scheduled. Try resetting demo data from the masthead.</span>
+    </div>
+  } @else {
+    <!-- ============ Boarding-pass flight board ============ -->
+    <section class="ticket-grid" aria-label="Scheduled flights">
+      @for (f of flights(); track f.id; let i = $index) {
+        <article
+          class="ticket"
+          [class.cancelled]="f.status === 'Cancelled'"
+          [class.selected]="selectedFlight()?.id === f.id"
+          [style.animation-delay.ms]="i * 70"
+          (click)="inspectPassengers(f)"
+        >
+          <div class="ticket-main">
+            <header class="ticket-top">
+              <div class="ticket-id">
+                <span class="ticket-number">{{ f.flightNumber }}</span>
+                <span class="ticket-date">{{ f.scheduledDeparture | date: 'EEE dd MMM yyyy' }}</span>
+              </div>
+              <span class="status-pill" [class]="f.status.toLowerCase()">{{ f.status }}</span>
+            </header>
+
+            <div class="ticket-route">
+              <div class="port">
+                <span class="port-code">{{ f.origin }}</span>
+                <span class="port-time">{{ f.scheduledDeparture | date: 'HH:mm' }}</span>
+                <span class="port-label">Depart</span>
+              </div>
+              <div class="route-line" aria-hidden="true">
+                <span class="line"></span>
+                <mat-icon class="route-plane">flight</mat-icon>
+              </div>
+              <div class="port right">
+                <span class="port-code">{{ f.destination }}</span>
+                <span class="port-time">{{ f.scheduledArrival | date: 'HH:mm' }}</span>
+                <span class="port-label">Arrive</span>
+              </div>
+            </div>
+
+            <div class="perforation" aria-hidden="true"></div>
+
+            <div class="ticket-facts">
+              <div class="fact">
+                <span class="fact-label">Passengers</span>
+                <span class="fact-value">{{ f.passengerCount }}</span>
+              </div>
+              <div class="fact">
+                <span class="fact-label">Seats</span>
+                <span class="fact-value">{{ f.bookedSeats }}/{{ f.seatCapacity }}</span>
+              </div>
+              <div class="fact fact-load">
+                <span class="fact-label">Load {{ occupancyPercent(f) }}%</span>
+                <div class="load-bar">
+                  <span class="load-fill" [style.width.%]="occupancyPercent(f)"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ticket-actions" (click)="$event.stopPropagation()">
+              <button class="btn btn-sm btn-primary" (click)="inspectPassengers(f)">
+                <mat-icon>airline_seat_recline_normal</mat-icon>
+                Step inside
+              </button>
+              @if (f.status === 'Cancelled') {
+                <button class="btn btn-sm btn-outline" (click)="openControlRoom(f.id)">
+                  <mat-icon>support_agent</mat-icon>
+                  Control room
+                </button>
+              } @else {
+                <button
+                  class="btn btn-sm btn-danger"
+                  [disabled]="cancellingId() === f.id"
+                  (click)="confirmCancel(f)"
+                >
+                  <mat-icon>cancel</mat-icon>
+                  {{ cancellingId() === f.id ? 'Cancelling…' : 'Cancel flight' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <aside class="ticket-stub" aria-hidden="true">
+            <span class="stub-code">{{ f.flightNumber }}</span>
+            <span class="stub-label">Seat map</span>
+            <span class="stub-load">{{ occupancyPercent(f) }}%</span>
+          </aside>
+        </article>
+      }
+    </section>
+
+    <!-- ============ 3D flight experience ============ -->
+    @if (selectedFlight(); as flight) {
+      <section class="experience" aria-label="Flight experience">
+        <header class="experience-head">
+          <div class="exp-title">
+            <span class="eyebrow">
+              <mat-icon>{{ sceneMode() === 'cabin' ? 'airline_seat_recline_normal' : 'flight' }}</mat-icon>
+              {{ sceneMode() === 'cabin' ? 'Cabin walkthrough · 3D' : 'Aircraft exterior · 3D' }}
+            </span>
+            <h2>
+              {{ flight.flightNumber }}
+              <span class="exp-route">{{ flight.origin }} <i>→</i> {{ flight.destination }}</span>
+            </h2>
+            <p class="exp-meta">
+              {{ flight.bookedSeats }} of {{ flight.seatCapacity }} seats occupied ·
+              {{ flight.passengerCount }} passenger{{ flight.passengerCount === 1 ? '' : 's' }} ·
+              departs {{ flight.scheduledDeparture | date: 'HH:mm' }}
+            </p>
+          </div>
+
+          <div class="exp-controls">
+            <div class="mode-switch" role="tablist" aria-label="3D view mode">
+              <button
+                type="button"
+                role="tab"
+                class="mode-btn"
+                [class.active]="sceneMode() === 'cabin'"
+                [attr.aria-selected]="sceneMode() === 'cabin'"
+                (click)="setSceneMode('cabin')"
+              >
+                <mat-icon>airline_seat_recline_normal</mat-icon>
+                Cabin 3D
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="mode-btn"
+                [class.active]="sceneMode() === 'exterior'"
+                [attr.aria-selected]="sceneMode() === 'exterior'"
+                (click)="setSceneMode('exterior')"
+              >
+                <mat-icon>flight</mat-icon>
+                Aircraft 3D
+              </button>
+            </div>
+            <button type="button" class="icon-btn" title="Close experience" (click)="closeExperience()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </header>
+
+        @if (passengersLoading()) {
+          <div class="state-box">
+            <mat-spinner diameter="36" />
+            <span>Boarding manifest…</span>
+          </div>
+        } @else if (passengersError()) {
+          <div class="state-box error">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ passengersError() }}</span>
+            <button class="btn btn-outline" (click)="reloadPassengers()">Retry</button>
+          </div>
+        } @else {
+          <div class="experience-grid">
+            <!-- 3D viewport -->
+            <div class="stage-card">
+              <div class="stage-viewport">
+                @if (sceneMode() === 'cabin') {
+                  <app-aircraft-scene
+                    view="cabin"
+                    [passengers]="passengers()"
+                    [selectedSeatKey]="selectedSeatKey()"
+                    [maxRow]="sceneMaxRow()"
+                    [flightLabel]="flight.flightNumber + ' · ' + flight.origin + ' → ' + flight.destination"
+                    (seatSelected)="onSceneSeatSelected($event)"
+                  />
+                } @else {
+                  <app-aircraft-scene
+                    view="exterior"
+                    [flightLabel]="flight.flightNumber + ' · ' + flight.origin + ' → ' + flight.destination"
+                  />
+                }
+              </div>
+              <div class="stage-caption">
+                @if (sceneMode() === 'cabin') {
+                  <span class="caption-left"><b>01</b> Orbit the cabin · click a seat to open the passenger file</span>
+                  <span class="caption-right">Rows 1–{{ sceneMaxRow() }} · {{ passengers().length }} booked</span>
+                } @else {
+                  <span class="caption-left"><b>02</b> Procedural widebody study · live turntable</span>
+                  <span class="caption-right">Switch to Cabin 3D to inspect seats</span>
+                }
+              </div>
+            </div>
+
+            <!-- Side rail -->
+            <aside class="side-rail">
+              <!-- Selected seat / passenger -->
+              <div
+                class="panel seat-card"
+                [class.is-empty]="!selectedCell()"
+                [class.tone-um]="selectedPassenger()?.unaccompaniedMinor === true"
+                [class.tone-assist]="selectedPassenger()?.needsAssistance === true && !selectedPassenger()?.unaccompaniedMinor"
+                [class.tone-premium]="
+                  !!selectedPassenger() &&
+                  !selectedPassenger()?.unaccompaniedMinor &&
+                  !selectedPassenger()?.needsAssistance &&
+                  (selectedPassenger()?.loyaltyTier === 'Platinum' || selectedPassenger()?.loyaltyTier === 'Gold')
+                "
+                [class.tone-standard]="
+                  !!selectedPassenger() &&
+                  !selectedPassenger()?.unaccompaniedMinor &&
+                  !selectedPassenger()?.needsAssistance &&
+                  selectedPassenger()?.loyaltyTier !== 'Platinum' &&
+                  selectedPassenger()?.loyaltyTier !== 'Gold'
+                "
+                [class.tone-available]="selectedCell() !== null && selectedPassenger() === null"
+              >
+                @if (selectedCell(); as cell) {
+                  @if (selectedPassenger(); as pax) {
+                    <div class="seat-card-head">
+                      <span
+                        class="seat-avatar"
+                        [class.um]="pax.unaccompaniedMinor"
+                        [class.assist]="!pax.unaccompaniedMinor && pax.needsAssistance"
+                      >
+                        {{ initials(pax.fullName) }}
+                      </span>
+                      <div class="seat-id">
+                        <span class="seat-code">Seat {{ cell.row }}{{ cell.letter }}</span>
+                        <strong>{{ pax.fullName }}</strong>
+                        <span class="pax-meta">{{ pax.bookingReference }} · {{ pax.loyaltyTier }}</span>
+                      </div>
+                      <span class="tone-stamp">{{ toneLabel(pax) }}</span>
+                    </div>
+
+                    <div class="info-grid">
+                      <div class="info-cell">
+                        <mat-icon>translate</mat-icon>
+                        <span class="info-copy">
+                          <small>Language</small>
+                          <b>{{ pax.language.toUpperCase() }}</b>
+                        </span>
+                      </div>
+                      <div class="info-cell">
+                        <mat-icon>connecting_airports</mat-icon>
+                        <span class="info-copy">
+                          <small>Onward</small>
+                          @if (pax.onwardConnectionMinutes !== null) {
+                            <b>{{ pax.onwardFlightNumber }} · {{ pax.onwardConnectionMinutes }} min</b>
+                          } @else {
+                            <b>Direct</b>
+                          }
+                        </span>
+                      </div>
+                      <div class="info-cell wide">
+                        <mat-icon>mail</mat-icon>
+                        <span class="info-copy">
+                          <small>Email</small>
+                          <b>{{ pax.email }}</b>
+                        </span>
+                      </div>
+                      <div class="info-cell wide">
+                        <mat-icon>call</mat-icon>
+                        <span class="info-copy">
+                          <small>Phone</small>
+                          <b>{{ pax.phone }}</b>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="seat-tags">
+                      @if (pax.unaccompaniedMinor) {
+                        <span class="tag tag-um">Unaccompanied minor</span>
+                      }
+                      @if (pax.needsAssistance) {
+                        <span class="tag tag-assist">Assistance required</span>
+                      }
+                      @if (!pax.unaccompaniedMinor && !pax.needsAssistance) {
+                        <span class="tag tag-regular">No special handling</span>
+                      }
+                    </div>
+                  } @else {
+                    <div class="seat-card-head">
+                      <span class="seat-avatar available"><mat-icon>event_seat</mat-icon></span>
+                      <div class="seat-id">
+                        <span class="seat-code">Seat {{ cell.row }}{{ cell.letter }}</span>
+                        <strong>Open cabin position</strong>
+                        <span class="pax-meta">Unassigned on this manifest</span>
+                      </div>
+                      <span class="tone-stamp available">Available</span>
+                    </div>
+                    <p class="seat-note">
+                      No passenger is currently seated here. This position can be offered during
+                      rebooking.
+                    </p>
+                  }
+                } @else {
+                  <div class="seat-hint">
+                    <span class="hint-icon"><mat-icon>touch_app</mat-icon></span>
+                    <div>
+                      <strong>Pick a seat in 3D</strong>
+                      <p class="pax-meta">
+                        Drag to orbit, scroll to zoom, and click any seat — or choose a passenger
+                        from the manifest — to open their file here.
+                      </p>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Manifest -->
+              <div class="panel manifest-card">
+                <div class="panel-head">
+                  <h3>Passenger Manifest</h3>
+                  <span class="count-chip">{{ passengers().length }} booked</span>
+                </div>
+
+                @if (passengers().length === 0) {
+                  <div class="state-box compact">
+                    <mat-icon>person_off</mat-icon>
+                    <span>No individual passenger bookings on this flight.</span>
+                  </div>
+                } @else {
+                  <div class="manifest-list">
+                    @for (p of passengers(); track p.bookingId; let i = $index) {
+                      <button
+                        type="button"
+                        class="manifest-row"
+                        [class.selected]="selectedPassenger()?.bookingId === p.bookingId"
+                        [style.animation-delay.ms]="i * 26"
+                        (click)="selectSeatFromManifest(p)"
+                      >
+                        <span class="manifest-seat">{{ p.seatNumber }}</span>
+                        <span class="manifest-main">
+                          <strong>{{ p.fullName }}</strong>
+                          <small>
+                            {{ p.bookingReference }} · {{ p.loyaltyTier }} ·
+                            {{ p.language.toUpperCase() }}
+                          </small>
+                        </span>
+                        <span class="manifest-flags">
+                          @if (p.unaccompaniedMinor) {
+                            <span class="flag flag-um">UM</span>
+                          }
+                          @if (p.needsAssistance) {
+                            <span class="flag flag-assist">ASST</span>
+                          }
+                        </span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </aside>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

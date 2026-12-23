@@ -13,6 +13,7 @@ public class SkyRecoverDbContext(DbContextOptions<SkyRecoverDbContext> options) 
     public DbSet<PolicyDocument> PolicyDocuments => Set<PolicyDocument>();
     public DbSet<PolicyClause> PolicyClauses => Set<PolicyClause>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ClauseEmbedding> ClauseEmbeddings => Set<ClauseEmbedding>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -109,6 +110,15 @@ public class SkyRecoverDbContext(DbContextOptions<SkyRecoverDbContext> options) 
             e.Property(x => x.EntityType).HasMaxLength(64).IsRequired();
             e.Property(x => x.Action).HasMaxLength(64).IsRequired();
             e.Property(x => x.Details).HasMaxLength(2000).IsRequired();
+        });
+
+
+
+        modelBuilder.HasPostgresExtension("vector");
+        modelBuilder.Entity<ClauseEmbedding>(e =>
+        {
+            e.HasKey(x => x.ClauseId);
+            e.Property(x => x.Embedding).HasColumnType("vector(768)");
         });
     }
 }

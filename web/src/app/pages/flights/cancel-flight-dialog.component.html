@@ -1,0 +1,49 @@
+<h2 mat-dialog-title class="dialog-title">
+  <span class="title-icon"><mat-icon>warning</mat-icon></span>
+  <span class="title-copy">
+    <span class="title-kicker">Flight cancellation · irreversible</span>
+    <span class="title-main">Ground {{ data.flightNumber }}?</span>
+  </span>
+</h2>
+
+<mat-dialog-content class="dialog-body">
+  <div class="route-line">
+    <span class="route-code">{{ data.origin }}</span>
+    <span class="route-dash" aria-hidden="true"></span>
+    <mat-icon class="route-plane">flight</mat-icon>
+    <span class="route-dash" aria-hidden="true"></span>
+    <span class="route-code">{{ data.destination }}</span>
+  </div>
+
+  <p class="dialog-copy">
+    Cancelling <strong>{{ data.flightNumber }}</strong> releases every seat and generates
+    priority-ranked recovery proposals for all
+    <strong>{{ data.passengerCount }}</strong> booked passengers.
+  </p>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Disruption reason</mat-label>
+    <input
+      matInput
+      [(ngModel)]="reason"
+      placeholder="e.g. Hydraulic system fault — aircraft grounded"
+      maxlength="500"
+    />
+  </mat-form-field>
+
+  <div class="warn-note">
+    <mat-icon>info</mat-icon>
+    <span>The reason is written to the audit trail and used by the AI explanation.</span>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions" align="end">
+  <button class="btn btn-outline" mat-dialog-close>
+    <mat-icon>undo</mat-icon>
+    Keep flight
+  </button>
+  <button class="btn btn-danger" [mat-dialog-close]="reason">
+    <mat-icon>flight_land</mat-icon>
+    Confirm cancellation
+  </button>
+</mat-dialog-actions>

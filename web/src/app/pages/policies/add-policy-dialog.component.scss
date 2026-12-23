@@ -1,0 +1,144 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0;
+  padding: 15px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px 8px 0 0;
+
+  .title-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    background: var(--orange);
+    color: #fff;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+    transform: rotate(-2deg);
+
+    mat-icon {
+      font-size: 23px;
+      width: 23px;
+      height: 23px;
+    }
+  }
+
+  .title-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    line-height: 1.05;
+  }
+
+  .title-kicker {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffb38f;
+  }
+
+  .title-main {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 25px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 460px;
+  padding-top: 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.full {
+  width: 100%;
+}
+
+mat-checkbox {
+  margin: 2px 0 10px;
+  font-size: 13px;
+}
+
+.clause-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 12px 14px 4px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 77, 28, 0.06) 0 8px, transparent 8px 16px),
+    var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 rgba(21, 23, 28, 0.16);
+}
+
+.clause-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px dashed var(--line-soft);
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--orange);
+  }
+
+  span {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 18px 18px;
+}
+
+@media (max-width: 560px) {
+  .form-grid {
+    min-width: 0;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .dialog-title .title-main {
+    font-size: 21px;
+  }
+  .dialog-actions {
+    flex-direction: column-reverse;
+
+    .btn {
+      width: 100%;
+    }
+  }
+}

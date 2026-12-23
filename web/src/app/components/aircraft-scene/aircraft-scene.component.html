@@ -1,0 +1,45 @@
+<div class="scene-shell" [class.is-cabin]="view() === 'cabin'">
+  <canvas
+    #canvas
+    class="scene-canvas"
+    aria-label="Interactive 3D aircraft view. Drag to orbit, scroll to zoom."
+  ></canvas>
+
+  @if (loading()) {
+    <div class="scene-loader">
+      <span class="loader-bar"></span>
+      <span>{{ view() === 'cabin' ? 'Preparing 3D cabin…' : 'Rolling out aircraft…' }}</span>
+    </div>
+  } @else if (error()) {
+    <div class="scene-loader error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <div class="hud hud-top">
+    <span class="hud-tag">{{ view() === 'cabin' ? 'Cabin · 3D' : 'Aircraft · 3D' }}</span>
+    @if (flightLabel()) {
+      <span class="hud-flight">{{ flightLabel() }}</span>
+    }
+  </div>
+
+  @if (hoverText()) {
+    <div class="hud hover-chip">{{ hoverText() }}</div>
+  }
+
+  <div class="hud hint-chip">
+    <mat-icon>open_with</mat-icon>
+    <span>Drag to orbit · Scroll to zoom@if (view() === 'cabin') { · Click a seat }</span>
+  </div>
+
+  @if (view() === 'cabin') {
+    <div class="hud legend">
+      <span><i class="dot um"></i>Unaccompanied minor</span>
+      <span><i class="dot assist"></i>Assistance</span>
+      <span><i class="dot premium"></i>Premium</span>
+      <span><i class="dot standard"></i>Standard</span>
+      <span><i class="dot available"></i>Available</span>
+    </div>
+  }
+</div>

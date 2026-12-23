@@ -77,6 +77,12 @@ export interface ApproveAllResponse {
   proposals: RecoveryProposalDto[];
 }
 
+export interface ExplainProposalResponse {
+  explanation: string;
+  passengerMessage: string;
+  clauseCodes: string[] | null;
+}
+
 export interface PolicyDocumentSummaryDto {
   id: number;
   code: string;

@@ -1,0 +1,199 @@
+<div class="page-container policies-page">
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><mat-icon>policy</mat-icon> Regulatory archive · DXB ops</span>
+      <h1>Policy Library</h1>
+      <p class="subtitle">
+        Versioned disruption policy, filed by document. Search the active clause index or pull a
+        whole document out of the binder.
+      </p>
+    </div>
+
+    <div class="hero-side">
+      <div class="archive-stamp">
+        <span class="stamp-top">On file</span>
+        <span class="stamp-num">{{ policies().length }}</span>
+        <span class="stamp-bottom">document{{ policies().length === 1 ? '' : 's' }}</span>
+      </div>
+      <button class="btn btn-accent" (click)="openAddDialog()">
+        <mat-icon>add</mat-icon>
+        Add document
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ Clause index search ============ -->
+  <section class="search-card" aria-label="Clause index search">
+    <header class="search-head">
+      <h2><mat-icon>manage_search</mat-icon> Clause index</h2>
+      <span class="search-hint">Keyword search · current versions only</span>
+    </header>
+
+    <div class="search-body">
+      <div class="search-row">
+        <mat-form-field appearance="outline" class="search-input">
+          <mat-label>Search active policy clauses</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchQuery"
+            placeholder="hotel 8 hours · unaccompanied minor · meal · manual handling"
+            (keyup.enter)="runSearch()"
+          />
+        </mat-form-field>
+        <button class="btn btn-primary" (click)="runSearch()" [disabled]="searching()">
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+        @if (searchResults() !== null) {
+          <button class="btn btn-outline" (click)="clearSearch()">
+            <mat-icon>backspace</mat-icon>
+            Clear
+          </button>
+        }
+      </div>
+
+      @if (searching()) {
+        <div class="state-box compact">
+          <mat-spinner diameter="28" />
+          <span>Searching clauses…</span>
+        </div>
+      } @else if (searchResults(); as results) {
+        @if (results.length === 0) {
+          <div class="state-box compact">
+            <mat-icon>search_off</mat-icon>
+            <span>No active clause matched “{{ searchQuery }}”.</span>
+          </div>
+        } @else {
+          <div class="result-head">
+            <span class="result-count">{{ results.length }} match{{ results.length === 1 ? '' : 'es' }}</span>
+            <span class="result-query">“{{ searchQuery }}”</span>
+          </div>
+          <div class="clause-grid">
+            @for (c of results; track c.id; let i = $index) {
+              <article class="clause-item" [style.animation-delay.ms]="i * 35">
+                <header class="clause-head">
+                  <span class="clause-code">{{ c.code }}</span>
+                  <span class="clause-source">{{ c.documentCode }} · v{{ c.documentVersion }}</span>
+                </header>
+                <h3 class="clause-title">{{ c.title }}</h3>
+                <p class="clause-text">{{ c.text }}</p>
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="state-box">
+      <mat-spinner diameter="40" />
+      <span>Pulling policy documents…</span>
+    </div>
+  } @else if (error()) {
+    <div class="state-box error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button class="btn btn-outline" (click)="loadPolicies()">Retry</button>
+    </div>
+  } @else if (policies().length === 0) {
+    <div class="state-box">
+      <mat-icon>description</mat-icon>
+      <span>The binder is empty. Add the first policy document.</span>
+    </div>
+  } @else {
+    <div class="split-layout">
+      <!-- ============ Binder ============ -->
+      <section class="doc-list" aria-label="Policy documents">
+        <header class="binder-head">
+          <h2>Binder</h2>
+          <span class="binder-count">{{ policies().length }} filed</span>
+        </header>
+
+        <div class="folder-stack">
+          @for (doc of policies(); track doc.id; let i = $index) {
+            <article
+              class="doc-card"
+              [class.selected]="selectedDoc()?.id === doc.id"
+              [class.superseded]="!doc.isCurrent"
+              [style.animation-delay.ms]="i * 55"
+              (click)="selectPolicy(doc.id)"
+            >
+              <span class="doc-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+              <div class="doc-main">
+                <div class="doc-top">
+                  <span class="doc-code">{{ doc.code }} · v{{ doc.version }}</span>
+                  <span class="status-pill" [class]="doc.isCurrent ? 'approved' : 'departed'">
+                    {{ doc.isCurrent ? 'Current' : 'Superseded' }}
+                  </span>
+                </div>
+                <h3 class="doc-title">{{ doc.title }}</h3>
+                <div class="doc-meta">
+                  <span>Effective {{ doc.effectiveDate }}</span>
+                  <span class="meta-dot">·</span>
+                  <span>{{ doc.clauseCount }} clauses</span>
+                </div>
+              </div>
+              <mat-icon class="doc-chevron">chevron_right</mat-icon>
+            </article>
+          }
+        </div>
+      </section>
+
+      <!-- ============ Document sheet ============ -->
+      <section class="doc-detail" aria-label="Policy document detail">
+        @if (detailLoading()) {
+          <div class="state-box compact">
+            <mat-spinner diameter="32" />
+            <span>Pulling clauses…</span>
+          </div>
+        } @else if (selectedDoc(); as doc) {
+          <header class="detail-head">
+            <div class="detail-head-top">
+              <span class="detail-code">{{ doc.code }} · v{{ doc.version }}</span>
+              <span class="status-pill" [class]="doc.isCurrent ? 'approved' : 'departed'">
+                {{ doc.isCurrent ? 'Current' : 'Superseded' }}
+              </span>
+            </div>
+            <h2>{{ doc.title }}</h2>
+            <div class="detail-meta">
+              <span><mat-icon>event</mat-icon>Effective {{ doc.effectiveDate }}</span>
+              <span><mat-icon>list_alt</mat-icon>{{ doc.clauses.length }} clauses</span>
+            </div>
+          </header>
+
+          <div class="detail-body">
+            <section class="summary-block">
+              <h3>Document summary</h3>
+              <p class="doc-summary">{{ doc.text }}</p>
+            </section>
+
+            <section class="clause-section">
+              <h3>
+                Clauses
+                <span class="clause-total">{{ doc.clauses.length }}</span>
+              </h3>
+              <div class="clause-grid">
+                @for (c of doc.clauses; track c.id; let i = $index) {
+                  <article class="clause-item" [style.animation-delay.ms]="i * 28">
+                    <header class="clause-head">
+                      <span class="clause-code">{{ c.code }}</span>
+                      <span class="clause-num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                    </header>
+                    <h4 class="clause-title">{{ c.title }}</h4>
+                    <p class="clause-text">{{ c.text }}</p>
+                  </article>
+                }
+              </div>
+            </section>
+          </div>
+        } @else {
+          <div class="state-box compact no-select">
+            <mat-icon>menu_book</mat-icon>
+            <span>Select a document from the binder.</span>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

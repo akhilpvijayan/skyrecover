@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
+import {
+  AircraftSceneComponent,
+  AircraftView,
+} from '../../components/aircraft-scene/aircraft-scene.component';
 import { FlightDto, PassengerBookingDto } from '../../models/skyrecover.models';
 import { SignalRService } from '../../services/signalr.service';
 import { SkyRecoverApiService } from '../../services/skyrecover-api.service';
@@ -18,236 +18,9 @@ import { CancelFlightDialogComponent } from './cancel-flight-dialog.component';
 @Component({
   selector: 'app-flights-page',
   standalone: true,
-  imports: [
-    DatePipe,
-    MatCardModule,
-    MatTableModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatProgressSpinnerModule,
-    MatDialogModule,
-  ],
-  template: `
-    <div class="page-container">
-      <div class="page-header">
-        <div>
-          <h1>Dubai (DXB) Departure Board</h1>
-          <p class="subtitle">Select a flight to inspect passengers or trigger disruption recovery.</p>
-        </div>
-        <button mat-stroked-button (click)="loadFlights()" [disabled]="loading()">
-          <mat-icon>refresh</mat-icon>
-          Refresh
-        </button>
-      </div>
-
-      @if (loading()) {
-        <div class="state-box">
-          <mat-spinner diameter="40" />
-          <span>Loading flights from DXB...</span>
-        </div>
-      } @else if (error()) {
-        <div class="state-box error">
-          <mat-icon>error_outline</mat-icon>
-          <span>{{ error() }}</span>
-          <button mat-stroked-button color="warn" (click)="loadFlights()">Retry</button>
-        </div>
-      } @else if (flights().length === 0) {
-        <div class="state-box">
-          <mat-icon>flight_land</mat-icon>
-          <span>No flights scheduled. Try resetting demo data from the top bar.</span>
-        </div>
-      } @else {
-        <mat-card class="table-card">
-          <table mat-table [dataSource]="flights()" class="full-table">
-            <ng-container matColumnDef="flightNumber">
-              <th mat-header-cell *matHeaderCellDef>Flight</th>
-              <td mat-cell *matCellDef="let f">
-                <strong>{{ f.flightNumber }}</strong>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="route">
-              <th mat-header-cell *matHeaderCellDef>Route</th>
-              <td mat-cell *matCellDef="let f">{{ f.origin }} → {{ f.destination }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="departure">
-              <th mat-header-cell *matHeaderCellDef>Departure</th>
-              <td mat-cell *matCellDef="let f">
-                {{ f.scheduledDeparture | date: 'EEE, MMM d · HH:mm' }}
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="capacity">
-              <th mat-header-cell *matHeaderCellDef>Seats (Booked / Cap)</th>
-              <td mat-cell *matCellDef="let f">
-                <span>{{ f.bookedSeats }} / {{ f.seatCapacity }}</span>
-                <span class="avail-note"> ({{ f.availableSeats }} avail)</span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let f">
-                <span class="status-pill" [class]="f.status.toLowerCase()">
-                  {{ f.status }}
-                </span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef>Actions</th>
-              <td mat-cell *matCellDef="let f" class="actions-cell">
-                <button mat-button (click)="inspectPassengers(f)">
-                  <mat-icon>group</mat-icon>
-                  Passengers ({{ f.passengerCount }})
-                </button>
-                @if (f.status === 'Cancelled') {
-                  <button mat-flat-button color="primary" (click)="openControlRoom(f.id)">
-                    <mat-icon>support_agent</mat-icon>
-                    Control Room
-                  </button>
-                } @else {
-                  <button
-                    mat-flat-button
-                    color="warn"
-                    [disabled]="cancellingId() === f.id"
-                    (click)="confirmCancel(f)"
-                  >
-                    <mat-icon>cancel</mat-icon>
-                    {{ cancellingId() === f.id ? 'Cancelling...' : 'Cancel Flight' }}
-                  </button>
-                }
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-          </table>
-        </mat-card>
-
-        @if (selectedFlight(); as flight) {
-          <mat-card class="passengers-card">
-            <div class="passengers-header">
-              <div>
-                <h2>Passengers on {{ flight.flightNumber }} ({{ flight.origin }} → {{ flight.destination }})</h2>
-                <p class="subtitle">Manifest showing priority attributes and onward connections.</p>
-              </div>
-              <button mat-icon-button (click)="selectedFlight.set(null)">
-                <mat-icon>close</mat-icon>
-              </button>
-            </div>
-
-            @if (passengersLoading()) {
-              <div class="state-box">
-                <mat-spinner diameter="32" />
-                <span>Loading manifest...</span>
-              </div>
-            } @else if (passengersError()) {
-              <div class="state-box error">
-                <mat-icon>error_outline</mat-icon>
-                <span>{{ passengersError() }}</span>
-              </div>
-            } @else if (passengers().length === 0) {
-              <div class="state-box">
-                <mat-icon>person_off</mat-icon>
-                <span>No individual passenger bookings seeded on this flight.</span>
-              </div>
-            } @else {
-              <table mat-table [dataSource]="passengers()" class="full-table">
-                <ng-container matColumnDef="ref">
-                  <th mat-header-cell *matHeaderCellDef>Ref / Seat</th>
-                  <td mat-cell *matCellDef="let p">
-                    <strong>{{ p.bookingReference }}</strong> · {{ p.seatNumber }}
-                  </td>
-                </ng-container>
-                <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef>Passenger</th>
-                  <td mat-cell *matCellDef="let p">{{ p.fullName }} ({{ p.language.toUpperCase() }})</td>
-                </ng-container>
-                <ng-container matColumnDef="loyalty">
-                  <th mat-header-cell *matHeaderCellDef>Loyalty</th>
-                  <td mat-cell *matCellDef="let p">{{ p.loyaltyTier }}</td>
-                </ng-container>
-                <ng-container matColumnDef="flags">
-                  <th mat-header-cell *matHeaderCellDef>Special Needs</th>
-                  <td mat-cell *matCellDef="let p">
-                    @if (p.unaccompaniedMinor) {
-                      <span class="status-pill critical">Unaccompanied Minor</span>
-                    }
-                    @if (p.needsAssistance) {
-                      <span class="status-pill high">Needs Assistance</span>
-                    }
-                    @if (!p.unaccompaniedMinor && !p.needsAssistance) {
-                      <span class="muted">—</span>
-                    }
-                  </td>
-                </ng-container>
-                <ng-container matColumnDef="connection">
-                  <th mat-header-cell *matHeaderCellDef>Onward Connection</th>
-                  <td mat-cell *matCellDef="let p">
-                    @if (p.onwardConnectionMinutes !== null) {
-                      {{ p.onwardFlightNumber }} in {{ p.onwardConnectionMinutes }}m
-                    } @else {
-                      <span class="muted">Direct</span>
-                    }
-                  </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="passengerColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: passengerColumns"></tr>
-              </table>
-            }
-          </mat-card>
-        }
-      }
-    </div>
-  `,
-  styles: [
-    `
-      .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        h1 { margin: 0; font-size: 24px; }
-      }
-      .subtitle {
-        margin: 4px 0 0;
-        color: #64748b;
-        font-size: 14px;
-      }
-      .table-card, .passengers-card {
-        border-radius: 12px;
-        overflow: hidden;
-        margin-bottom: 24px;
-      }
-      .passengers-card {
-        padding: 16px 20px;
-      }
-      .passengers-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-        h2 { margin: 0; font-size: 18px; }
-      }
-      .full-table {
-        width: 100%;
-      }
-      .avail-note, .muted {
-        color: #64748b;
-        font-size: 13px;
-      }
-      .actions-cell {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        padding: 8px 0;
-      }
-    `,
-  ],
+  imports: [DatePipe, MatIconModule, MatProgressSpinnerModule, AircraftSceneComponent],
+  templateUrl: './flights-page.component.html',
+  styleUrl: './flights-page.component.scss',
 })
 export class FlightsPageComponent implements OnInit {
   private readonly api = inject(SkyRecoverApiService);
@@ -256,9 +29,6 @@ export class FlightsPageComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
-
-  protected readonly displayedColumns = ['flightNumber', 'route', 'departure', 'capacity', 'status', 'actions'];
-  protected readonly passengerColumns = ['ref', 'name', 'loyalty', 'flags', 'connection'];
 
   protected readonly flights = signal<FlightDto[]>([]);
   protected readonly loading = signal(false);
@@ -269,6 +39,39 @@ export class FlightsPageComponent implements OnInit {
   protected readonly passengers = signal<PassengerBookingDto[]>([]);
   protected readonly passengersLoading = signal(false);
   protected readonly passengersError = signal<string | null>(null);
+  protected readonly sceneMode = signal<AircraftView>('cabin');
+  protected readonly selectedCell = signal<{ row: number; letter: string } | null>(null);
+
+  protected readonly cancelledCount = computed(
+    () => this.flights().filter((f) => f.status === 'Cancelled').length
+  );
+  protected readonly totalPassengers = computed(() =>
+    this.flights().reduce((sum, f) => sum + f.passengerCount, 0)
+  );
+
+  protected readonly seatLookup = computed(() => {
+    const map = new Map<string, PassengerBookingDto>();
+    for (const p of this.passengers()) {
+      map.set(this.normalizeSeat(p.seatNumber), p);
+    }
+    return map;
+  });
+
+  protected readonly selectedSeatKey = computed(() => {
+    const cell = this.selectedCell();
+    return cell ? this.seatKey(cell.row, cell.letter) : null;
+  });
+
+  protected readonly sceneMaxRow = computed(() => {
+    const rows = this.passengers().map((p) => this.parseSeatRow(p.seatNumber));
+    return Math.min(40, Math.max(12, ...rows));
+  });
+
+  protected readonly selectedPassenger = computed<PassengerBookingDto | null>(() => {
+    const cell = this.selectedCell();
+    if (!cell) return null;
+    return this.seatLookup().get(this.seatKey(cell.row, cell.letter)) ?? null;
+  });
 
   ngOnInit(): void {
     this.loadFlights();
@@ -281,7 +84,7 @@ export class FlightsPageComponent implements OnInit {
     this.signalR.demoReset$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.selectedFlight.set(null);
+        this.closeExperience();
         this.loadFlights();
       });
   }
@@ -303,23 +106,112 @@ export class FlightsPageComponent implements OnInit {
 
   protected inspectPassengers(flight: FlightDto): void {
     this.selectedFlight.set(flight);
+    this.selectedCell.set(null);
+    this.sceneMode.set('cabin');
+    this.passengers.set([]);
     this.passengersLoading.set(true);
     this.passengersError.set(null);
     this.api.getFlightPassengers(flight.id).subscribe({
       next: (data) => {
+        if (this.selectedFlight()?.id !== flight.id) return;
         this.passengers.set(data);
         this.passengersLoading.set(false);
+        this.scrollToExperience();
       },
       error: () => {
-        this.passengersError.set('Failed to load flight passenger manifest.');
+        if (this.selectedFlight()?.id !== flight.id) return;
+        this.passengersError.set('Failed to load the flight manifest.');
         this.passengersLoading.set(false);
       },
     });
   }
 
+  protected reloadPassengers(): void {
+    const flight = this.selectedFlight();
+    if (flight) this.inspectPassengers(flight);
+  }
+
+  protected setSceneMode(mode: AircraftView): void {
+    this.sceneMode.set(mode);
+  }
+
+  protected closeExperience(): void {
+    this.selectedFlight.set(null);
+    this.passengers.set([]);
+    this.selectedCell.set(null);
+    this.sceneMode.set('cabin');
+    this.passengersError.set(null);
+    this.passengersLoading.set(false);
+  }
+
+  protected onSceneSeatSelected(selection: { row: number; letter: string }): void {
+    this.selectSeat(selection.row, selection.letter);
+  }
+
+  protected occupancyPercent(flight: FlightDto): number {
+    if (!flight.seatCapacity) return 0;
+    return Math.min(100, Math.round((flight.bookedSeats / flight.seatCapacity) * 100));
+  }
+
+  protected initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
+  }
+
+  protected seatKey(row: number, letter: string): string {
+    return `${row}${letter}`;
+  }
+
+  protected toneLabel(pax: PassengerBookingDto): string {
+    if (pax.unaccompaniedMinor) return 'Unaccompanied minor';
+    if (pax.needsAssistance) return 'Assistance';
+    if (pax.loyaltyTier === 'Platinum' || pax.loyaltyTier === 'Gold') return 'Premium';
+    return 'Standard';
+  }
+
+  protected selectSeat(row: number, letter: string): void {
+    const cell = this.selectedCell();
+    if (cell && cell.row === row && cell.letter === letter) {
+      this.selectedCell.set(null);
+      return;
+    }
+    this.selectedCell.set({ row, letter });
+  }
+
+  protected selectSeatFromManifest(p: PassengerBookingDto): void {
+    this.sceneMode.set('cabin');
+    this.selectedCell.set({
+      row: this.parseSeatRow(p.seatNumber),
+      letter: this.seatLetter(p.seatNumber),
+    });
+  }
+
+  private parseSeatRow(seat: string): number {
+    const n = parseInt(seat, 10);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  }
+
+  private seatLetter(seat: string): string {
+    return seat.replace(/\d+/g, '').trim().toUpperCase();
+  }
+
+  private normalizeSeat(seat: string): string {
+    return `${this.parseSeatRow(seat)}${this.seatLetter(seat)}`;
+  }
+
+  private scrollToExperience(): void {
+    window.setTimeout(() => {
+      document.querySelector('.experience')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
   protected confirmCancel(flight: FlightDto): void {
     const ref = this.dialog.open(CancelFlightDialogComponent, {
-      width: '480px',
+      width: '500px',
       data: flight,
     });
 

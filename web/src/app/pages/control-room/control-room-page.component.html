@@ -1,0 +1,295 @@
+<div class="page-container control-room-page">
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><mat-icon>support_agent</mat-icon> Recovery operations · Live queue</span>
+      <h1>Disruption Control Room</h1>
+      <p class="subtitle">
+        Priority-ordered recovery proposals, policy-grounded explanations, and agent approvals.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Cancelled flight</mat-label>
+        <mat-select [ngModel]="selectedFlightId()" (ngModelChange)="onFlightFilterChange($event)">
+          <mat-option [value]="null">All cancelled flights</mat-option>
+          @for (f of cancelledFlights(); track f.id) {
+            <mat-option [value]="f.id">{{ f.flightNumber }} ({{ f.origin }}→{{ f.destination }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button
+        class="btn btn-primary"
+        [disabled]="pendingCount() === 0 || approvingAll()"
+        (click)="approveAllPending()"
+      >
+        <mat-icon>done_all</mat-icon>
+        {{ approvingAll() ? 'Approving…' : 'Approve all (' + pendingCount() + ')' }}
+      </button>
+
+      <button class="btn btn-outline" (click)="loadData()" [disabled]="loading()">
+        <mat-icon [class.spin]="loading()">refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI ledger strip -->
+  <section class="ledger" aria-label="Recovery summary">
+    @for (card of summaryCards(); track card.label; let i = $index) {
+      <div class="ledger-cell" [class]="card.tone" [style.animation-delay.ms]="i * 55">
+        <span class="ledger-icon"><mat-icon>{{ card.icon }}</mat-icon></span>
+        <span class="ledger-body">
+          <span class="ledger-value">{{ card.value }}</span>
+          <span class="ledger-label">{{ card.label }}</span>
+        </span>
+      </div>
+    }
+  </section>
+
+  @if (loading() && proposals().length === 0) {
+    <div class="state-box">
+      <mat-spinner diameter="38" />
+      <span>Loading recovery proposals…</span>
+    </div>
+  } @else if (error()) {
+    <div class="state-box error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button class="btn btn-outline" (click)="loadData()">Retry</button>
+    </div>
+  } @else if (proposals().length === 0) {
+    <div class="state-box">
+      <mat-icon>inbox</mat-icon>
+      <span>No recovery proposals yet. Cancel a flight on the Departure Board to generate them.</span>
+      <a class="btn btn-outline" routerLink="/flights">Go to flights</a>
+    </div>
+  } @else {
+    <div class="split-layout">
+      <!-- ============ Queue sheet ============ -->
+      <section class="queue-sheet">
+        <header class="sheet-head">
+          <h2>Recovery Queue</h2>
+          <span class="sheet-count">{{ proposals().length }} proposals · priority order</span>
+        </header>
+
+        <div class="proposal-list">
+          @for (p of proposals(); track p.id; let i = $index) {
+            <article
+              class="proposal-card"
+              [class.selected]="selectedProposal()?.id === p.id"
+              [class.status-pending]="p.status === 'Pending'"
+              [class.status-approved]="p.status === 'Approved'"
+              [class.status-rejected]="p.status === 'Rejected'"
+              [style.animation-delay.ms]="i * 42"
+              (click)="selectProposal(p)"
+            >
+              <div class="priority-block" [class]="p.priorityLabel.toLowerCase()">
+                <span class="priority-score">{{ p.priorityScore }}</span>
+                <span class="priority-label">{{ p.priorityLabel }}</span>
+              </div>
+
+              <div class="proposal-main">
+                <div class="proposal-top">
+                  <span class="avatar sm" [class]="p.priorityLabel.toLowerCase()">
+                    {{ initials(p.passengerName) }}
+                  </span>
+                  <div class="proposal-name">
+                    <strong>{{ p.passengerName }}</strong>
+                    <span class="pax-meta">
+                      {{ p.bookingReference }} · {{ p.loyaltyTier }} · {{ p.language.toUpperCase() }}
+                    </span>
+                  </div>
+                  <span class="status-pill" [class]="p.status.toLowerCase()">{{ p.status }}</span>
+                </div>
+
+                @if (
+                  p.unaccompaniedMinor ||
+                  p.needsAssistance ||
+                  (p.onwardConnectionMinutes !== null && p.onwardConnectionMinutes <= 90)
+                ) {
+                  <div class="proposal-tags">
+                    @if (p.unaccompaniedMinor) {
+                      <span class="tag tag-um">Unaccompanied minor</span>
+                    }
+                    @if (p.needsAssistance) {
+                      <span class="tag tag-assist">Assistance</span>
+                    }
+                    @if (p.onwardConnectionMinutes !== null && p.onwardConnectionMinutes <= 90) {
+                      <span class="tag tag-conn">Connection {{ p.onwardConnectionMinutes }}m</span>
+                    }
+                  </div>
+                }
+
+                <div class="proposal-flight">
+                  <span class="flight-chip" [class.manual]="!p.newFlightNumber">
+                    <mat-icon>flight_takeoff</mat-icon>
+                    @if (p.newFlightNumber) {
+                      <strong>{{ p.newFlightNumber }}</strong>
+                      <span class="chip-time">{{ p.newDeparture | date: 'HH:mm' }}</span>
+                    } @else {
+                      <strong>Manual handling</strong>
+                      <span class="chip-time">No seat</span>
+                    }
+                  </span>
+                  @if (p.mealProvided) {
+                    <span class="care-chip" title="Meal voucher">
+                      <mat-icon>restaurant</mat-icon>Meal
+                    </span>
+                  }
+                  @if (p.hotelProvided) {
+                    <span class="care-chip" title="Hotel accommodation">
+                      <mat-icon>hotel</mat-icon>Hotel
+                    </span>
+                  }
+                </div>
+              </div>
+
+              @if (p.status === 'Pending') {
+                <div class="proposal-actions" (click)="$event.stopPropagation()">
+                  <button
+                    type="button"
+                    class="decision-btn approve"
+                    title="Approve proposal"
+                    [disabled]="busyId() === p.id"
+                    (click)="approve(p)"
+                  >
+                    <mat-icon>check</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="decision-btn reject"
+                    title="Reject and release seat"
+                    [disabled]="busyId() === p.id"
+                    (click)="reject(p)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      </section>
+
+      <!-- ============ Detail file ============ -->
+      <aside class="detail-panel">
+        @if (selectedProposal(); as p) {
+          <div class="detail-hero">
+            <div class="detail-hero-top">
+              <span class="avatar lg" [class]="p.priorityLabel.toLowerCase()">
+                {{ initials(p.passengerName) }}
+              </span>
+              <div class="detail-hero-info">
+                <h2>{{ p.passengerName }}</h2>
+                <p class="hero-meta">
+                  Booking {{ p.bookingReference }} · From {{ p.originalFlightNumber }}
+                </p>
+              </div>
+              <span class="status-pill" [class]="p.status.toLowerCase()">{{ p.status }}</span>
+            </div>
+
+            <div class="flight-path">
+              <div class="path-node">
+                <span class="path-label">Original</span>
+                <span class="path-code">{{ p.originalFlightNumber }}</span>
+              </div>
+              <div class="path-track" aria-hidden="true">
+                <span class="path-line"></span>
+                <mat-icon class="path-plane">flight</mat-icon>
+              </div>
+              <div class="path-node right">
+                <span class="path-label">Rebooked</span>
+                @if (p.newFlightNumber) {
+                  <span class="path-code accent">{{ p.newFlightNumber }}</span>
+                  <span class="path-time">{{ p.newDeparture | date: 'HH:mm' }}</span>
+                } @else {
+                  <span class="path-code muted">Manual</span>
+                  <span class="path-time">No seat</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-body">
+            <div class="explain-bar">
+              <div class="explain-copy">
+                <h3><mat-icon>auto_awesome</mat-icon> AI policy explanation</h3>
+                <p class="pax-meta">Regenerates reasoning and passenger message from live policy clauses.</p>
+              </div>
+              <button class="btn btn-accent btn-sm" [disabled]="explaining()" (click)="explainSelected()">
+                @if (explaining()) {
+                  <mat-spinner diameter="14" class="inline-spinner" />
+                  <span>Explaining…</span>
+                } @else {
+                  <mat-icon>auto_awesome</mat-icon>
+                  <span>Explain with AI</span>
+                }
+              </button>
+            </div>
+
+            @if (explainError()) {
+              <div class="explain-error">
+                <mat-icon>error_outline</mat-icon>
+                <span>{{ explainError() }}</span>
+              </div>
+            }
+
+            @if (clauseCodes().length > 0) {
+              <div class="clause-row">
+                <span class="clause-label">Clauses used</span>
+                @for (code of clauseCodes(); track code; let i = $index) {
+                  <span class="clause-chip" [style.animation-delay.ms]="i * 55">{{ code }}</span>
+                }
+              </div>
+            }
+
+            <section class="detail-section">
+              <h3>Decision reasons</h3>
+              <ol class="reasons-list">
+                @for (r of p.reasons; track r) {
+                  <li>{{ r }}</li>
+                }
+              </ol>
+            </section>
+
+            <section class="detail-section">
+              <h3>Internal explanation</h3>
+              <p class="detail-text">{{ p.explanation }}</p>
+            </section>
+
+            <section class="detail-section">
+              <h3>
+                Passenger message
+                <span class="lang-badge">{{ p.language.toUpperCase() }}</span>
+              </h3>
+              <div class="message-box">
+                <mat-icon>chat</mat-icon>
+                <p>{{ p.passengerMessage }}</p>
+              </div>
+            </section>
+
+            @if (p.status === 'Pending') {
+              <div class="detail-actions">
+                <button class="btn btn-primary" [disabled]="busyId() === p.id" (click)="approve(p)">
+                  <mat-icon>check</mat-icon>
+                  Approve proposal
+                </button>
+                <button class="btn btn-danger" [disabled]="busyId() === p.id" (click)="reject(p)">
+                  <mat-icon>close</mat-icon>
+                  Reject &amp; release seat
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="state-box compact no-select">
+            <mat-icon>touch_app</mat-icon>
+            <span>Select a passenger to open their recovery file.</span>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</div>

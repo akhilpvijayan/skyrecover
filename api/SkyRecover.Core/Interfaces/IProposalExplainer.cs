@@ -2,7 +2,8 @@ using SkyRecover.Core.Entities;
 
 namespace SkyRecover.Core.Interfaces;
 
-public record ProposalExplanationResult(string Explanation, string PassengerMessage);
+public record ProposalExplanationResult(
+    string Explanation, string PassengerMessage, List<string>? ClauseCodes = null);
 
 /// <summary>
 /// Generates a human-readable internal explanation and passenger notification message for a recovery proposal.

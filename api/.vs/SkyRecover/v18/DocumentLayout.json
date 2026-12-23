@@ -1,7 +1,56 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "D:\\Apps\\skyrecover\\api\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\services\\aiproposalexplainer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\services\\aiproposalexplainer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|d:\\apps\\skyrecover\\api\\skyrecover.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|solutionrelative:skyrecover.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\migrations\\20261216121848_addaisupport.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\migrations\\20261216121848_addaisupport.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|d:\\apps\\skyrecover\\api\\skyrecover.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|solutionrelative:skyrecover.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|d:\\apps\\skyrecover\\api\\skyrecover.core\\services\\templateproposalexplainer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|solutionrelative:skyrecover.core\\services\\templateproposalexplainer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\services\\policyindexer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\services\\policyindexer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\services\\vectorpolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\services\\vectorpolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|d:\\apps\\skyrecover\\api\\skyrecover.core\\vector\\clauseembedding.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|solutionrelative:skyrecover.core\\vector\\clauseembedding.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\services\\keywordpolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\services\\keywordpolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|d:\\apps\\skyrecover\\api\\skyrecover.core\\interfaces\\ipolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA1C702D-5582-40A8-83A2-8A2B6A47C350}|SkyRecover.Core\\SkyRecover.Core.csproj|solutionrelative:skyrecover.core\\interfaces\\ipolicysearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|d:\\apps\\skyrecover\\api\\skyrecover.infrastructure\\data\\skyrecoverdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6175F95D-7A82-441A-859E-0960D50270B6}|SkyRecover.Infrastructure\\SkyRecover.Infrastructure.csproj|solutionrelative:skyrecover.infrastructure\\data\\skyrecoverdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|d:\\apps\\skyrecover\\api\\skyrecover.api\\services\\flightservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10D11D11-3AC6-4695-BD00-A56AE9BB12D3}|SkyRecover.Api\\SkyRecover.Api.csproj|solutionrelative:skyrecover.api\\services\\flightservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,7 +58,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Bookmark",
@@ -18,6 +67,174 @@
             {
               "$type": "Bookmark",
               "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\appsettings.json",
+              "RelativeDocumentMoniker": "SkyRecover.Api\\appsettings.json",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\appsettings.json",
+              "RelativeToolTip": "SkyRecover.Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-16T12:21:04.323Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "20261216121848_AddAiSupport.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Migrations\\20261216121848_AddAiSupport.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Migrations\\20261216121848_AddAiSupport.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Migrations\\20261216121848_AddAiSupport.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Migrations\\20261216121848_AddAiSupport.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:18:53.445Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\Program.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Api\\Program.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\Program.cs",
+              "RelativeToolTip": "SkyRecover.Api\\Program.cs",
+              "ViewState": "AgIAAHwAAAAAAAAAAAAswJUAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:06:42.534Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AiProposalExplainer.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\AiProposalExplainer.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Services\\AiProposalExplainer.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\AiProposalExplainer.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Services\\AiProposalExplainer.cs",
+              "ViewState": "AgIAADgAAAAAAAAAAAAYwFUAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:05:09.74Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "VectorPolicySearch.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\VectorPolicySearch.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Services\\VectorPolicySearch.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\VectorPolicySearch.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Services\\VectorPolicySearch.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:03:08.599Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "PolicyIndexer.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\PolicyIndexer.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Services\\PolicyIndexer.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\PolicyIndexer.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Services\\PolicyIndexer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:02:44.376Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "KeywordPolicySearch.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\KeywordPolicySearch.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Services\\KeywordPolicySearch.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Services\\KeywordPolicySearch.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Services\\KeywordPolicySearch.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T12:02:08.111Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ClauseEmbedding.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Vector\\ClauseEmbedding.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Core\\Vector\\ClauseEmbedding.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Vector\\ClauseEmbedding.cs",
+              "RelativeToolTip": "SkyRecover.Core\\Vector\\ClauseEmbedding.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T11:57:19.716Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "TemplateProposalExplainer.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Services\\TemplateProposalExplainer.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Core\\Services\\TemplateProposalExplainer.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Services\\TemplateProposalExplainer.cs",
+              "RelativeToolTip": "SkyRecover.Core\\Services\\TemplateProposalExplainer.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAlwD0AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T11:44:51.143Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "SkyRecoverDbContext.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Data\\SkyRecoverDbContext.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Infrastructure\\Data\\SkyRecoverDbContext.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Infrastructure\\Data\\SkyRecoverDbContext.cs",
+              "RelativeToolTip": "SkyRecover.Infrastructure\\Data\\SkyRecoverDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T11:49:29.309Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IPolicySearch.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Interfaces\\IPolicySearch.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Core\\Interfaces\\IPolicySearch.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Core\\Interfaces\\IPolicySearch.cs",
+              "RelativeToolTip": "SkyRecover.Core\\Interfaces\\IPolicySearch.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T11:43:08.688Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "FlightService.cs",
+              "DocumentMoniker": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\Services\\FlightService.cs",
+              "RelativeDocumentMoniker": "SkyRecover.Api\\Services\\FlightService.cs",
+              "ToolTip": "D:\\Apps\\skyrecover\\api\\SkyRecover.Api\\Services\\FlightService.cs",
+              "RelativeToolTip": "SkyRecover.Api\\Services\\FlightService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAlwBgAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T11:43:31.511Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }
